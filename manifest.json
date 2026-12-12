@@ -1,14 +1,15 @@
 
 {
+  "id": "./",
   "name": "NAS FITNESS",
-  "short_name": "NAS FITNESS",
-  "description": "برنامجك الرياضي المنزلي",
+  "short_name": "NAS FIT",
+  "description": "تطبيق NAS FITNESS للياقة البدنية والتمارين المنزلية بدون معدات، مع متابعة التقدم والإنجاز.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#10141d",
-  "theme_color": "#10141d",
+  "theme_color": "#d9a441",
   "lang": "ar",
   "dir": "rtl"
 }
