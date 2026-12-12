@@ -1,43 +1,397 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10141d">
-<link rel="manifest" href="./manifest.json">
-<title>NAS FITNESS</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#10141d;color:white;font-family:Arial;padding:20px}
-header{text-align:center;padding:25px}
-h1{color:#d9a441;font-size:34px}
-p{color:#aaa}
-.card{background:#1c2432;padding:20px;border-radius:18px;margin:15px 0}
-.exercise{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #333}
-button{background:#d9a441;color:#111;border:0;border-radius:12px;padding:15px;width:100%;font-size:17px;font-weight:bold;margin-top:15px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAS FITNESS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background-color: #0d0d0d;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 25px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #c59b43;
+      font-size: 28px;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+
+    /* البطاقات العامة */
+    .card {
+      background-color: #161616;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      text-align: right;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 15px;
+      color: #c59b43;
+      font-weight: bold;
+    }
+
+    /* شبكة الوزن والطول */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .input-group {
+      background-color: #0f0f0f;
+      border: 1px solid #292929;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      outline: none;
+    }
+
+    .unit {
+      font-size: 13px;
+      color: #c59b43;
+      margin-right: 6px;
+    }
+
+    /* شريط النتيجة (BMI + أيام الالتزام) */
+    .summary-bar {
+      display: flex;
+      justify-content: space-between;
+      background-color: #1e1a12;
+      border: 1px solid #3d321c;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .summary-bar span b {
+      color: #c59b43;
+    }
+
+    /* صندوق العداد التفاعلي */
+    .timer-box {
+      background-color: #1c1912;
+      border: 1px solid #c59b43;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: none;
+      text-align: center;
+    }
+
+    .timer-box.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .timer-title {
+      color: #c59b43;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .timer-display {
+      font-size: 42px;
+      font-weight: bold;
+      margin: 8px 0;
+      color: #fff;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    /* قائمة التمارين */
+    .exercise-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 12px;
+      border-bottom: 1px solid #242424;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .exercise-item:last-child {
+      border-bottom: none;
+    }
+
+    .exercise-item:active {
+      transform: scale(0.98);
+    }
+
+    .exercise-item.active {
+      background-color: #241f14;
+      border: 1px solid #c59b43;
+    }
+
+    .exercise-item.done {
+      opacity: 0.55;
+    }
+
+    .exercise-item.done .ex-name::after {
+      content: " ✅";
+    }
+
+    .ex-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .ex-target {
+      color: #c59b43;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    /* الأزرار */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background-color: #b58932;
+      color: #0d0d0d;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover {
+      background-color: #cca043;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid #333;
+      color: #aaa;
+      font-size: 14px;
+      padding: 11px;
+    }
+
+    .btn-secondary {
+      background-color: #2a2a2a;
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+
+    .btn-done {
+      background-color: #2e7d32;
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+
+    /* إشعار عائم */
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background-color: #c59b43;
+      color: #0d0d0d;
+      padding: 11px 22px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+      transition: transform 0.3s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
 <body>
-<header>
-<h1>NAS FITNESS</h1>
-<p>قوتك تبدأ من بيتك 💪</p>
-</header>
-<div class="card">
-<h2>برنامجك الرياضي اليومي</h2>
-<p>تمارين منزلية بدون معدات | 20–30 دقيقة</p>
-<div class="exercise"><span>تمارين الضغط</span><b>10 مرات</b></div>
-<div class="exercise"><span>القرفصاء</span><b>15 مرة</b></div>
-<div class="exercise"><span>البلانك</span><b>30 ثانية</b></div>
-<div class="exercise"><span>المشي في المكان</span><b>دقيقتان</b></div>
-<button onclick="alert('أحسنت! استمر 💪')">ابدأ التمرين</button>
-</div>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
-</body>
-</html>
+
+  <div class="container">
+    <h1>NAS FITNESS</h1>
+    <p class="subtitle">قوتك تبدأ من بيتك 💪</p>
+
+    <!-- بطاقة بيانات الجسم والمتابعة -->
+    <div class="card">
+      <div class="card-header">
+        <span>بياناتي ومتابعتي</span>
+        <span id="saveStatus" style="font-size: 12px; color: #777; font-weight: normal;">محفوظ تلقائياً ✓</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="input-group">
+          <label for="weightInput">الوزن الحالي</label>
+          <div class="input-row">
+            <input type="number" id="weightInput" placeholder="75" oninput="saveBodyStats()">
+            <span class="unit">كجم</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="heightInput">الطول</label>
+          <div class="input-row">
+            <input type="number" id="heightInput" placeholder="175" oninput="saveBodyStats()">
+            <span class="unit">سم</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-bar">
+        <span>مؤشر الكتلة: <b id="bmiResult">--</b></span>
+        <span>أيام التمرين: <b id="daysCount">0</b> 🔥</span>
+      </div>
+    </div>
+
+    <!-- صندوق العداد التفاعلي -->
+    <div id="timerBox" class="timer-box">
+      <div id="activeExTitle" class="timer-title">اسم التمرين</div>
+      <div id="timerDisplay" class="timer-display">00:30</div>
+      <div class="timer-controls">
+        <button class="btn btn-done" onclick="markCurrentDone()">تم الإنجاز ✓</button>
+        <button class="btn btn-secondary" onclick="closeTimer()">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- قائمة التمارين -->
+    <div class="card" style="padding: 8px 12px;">
+      <div class="exercise-item" data-index="0" onclick="selectExercise(0)">
+        <span class="ex-name">القرفصاء</span>
+        <span class="ex-target">15 مرة</span>
+      </div>
+      <div class="exercise-item" data-index="1" onclick="selectExercise(1)">
+        <span class="ex-name">البلانك</span>
+        <span class="ex-target">30 ثانية</span>
+      </div>
+      <div class="exercise-item" data-index="2" onclick="selectExercise(2)">
+        <span class="ex-name">المشي في المكان</span>
+        <span class="ex-target">دقيقتان</span>
+      </div>
+    </div>
+
+    <button id="mainBtn" class="btn btn-primary" onclick="startAll()">ابدأ التمرين</button>
+    <button class="btn btn-outline" onclick="resetWorkoutsOnly()">تصفير تمارين اليوم ↻</button>
+  </div>
+
+  <!-- إشعار تحفيزي -->
+  <div id="toast" class="toast">أحسنت! استمر 💪</div>
+
+  <script>
+    const exercises = [
+      { name: "القرفصاء", type: "reps", value: "15 مرة" },
+      { name: "البلانك", type: "time", seconds: 30 },
+      { name: "المشي في المكان", type: "time", seconds: 120 }
+    ];
+
+    let currentIndex = -1;
+    let countdown = null;
+
+    // تحميل البيانات المحفوظة عند فتح الصفحة
+    window.onload = function() {
+      const savedWeight = localStorage.getItem('nas_weight');
+      const savedHeight = localStorage.getItem('nas_height');
+      const savedDays = localStorage.getItem('nas_days') || 0;
+      const completedList = JSON.parse(localStorage.getItem('nas_completed') || '[]');
+
+      if (savedWeight) document.getElementById('weightInput').value = savedWeight;
+      if (savedHeight) document.getElementById('heightInput').value = savedHeight;
+      document.getElementById('daysCount').textContent = savedDays;
+
+      calculateBMI();
+
+      // استرجاع التمارين المنجزة
+      const items = document.querySelectorAll('.exercise-item');
+      completedList.forEach(idx => {
+        if (items[idx]) items[idx].classList.add('done');
+      });
+
+      checkAllCompleted();
+    };
+
+    // حفظ الوزن والطول وحساب BMI
+    function saveBodyStats() {
+      const weight = document.getElementById('weightInput').value;
+      const height = document.getElementById('heightInput').value;
+
+      localStorage.setItem('nas_weight', weight);
+      localStorage.setItem('nas_height', height);
+
+      const statusEl = document.getElementById('saveStatus');
+      statusEl.textContent = "جاري الحفظ...";
+      statusEl.style.color = "#c59b43";
+      setTimeout(() => {
+        statusEl.textContent = "محفوظ تلقائياً ✓";
+        statusEl.style.color = "#777";
+      }, 600);
+
+      calculateBMI();
+    }
+
+    function calculateBMI() {
+      const w = parseFloat(document.getElementBy
