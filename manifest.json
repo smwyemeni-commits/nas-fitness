@@ -1,0 +1,14 @@
+
+{
+  "name": "NAS FITNESS",
+  "short_name": "NAS FITNESS",
+  "description": "برنامجك الرياضي المنزلي",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10141d",
+  "theme_color": "#10141d",
+  "lang": "ar",
+  "dir": "rtl"
+}
